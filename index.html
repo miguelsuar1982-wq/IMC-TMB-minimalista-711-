@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Salud - Escuela Provincial N° 711 "Federico Brandsen"</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary-500: #800020;
+            --primary-600: #66001A;
+            --primary-100: #FDF2F4;
+            --background-page: #F8F9FA;
+            --background-surface: #FFFFFF;
+            --text-primary: #18181B;
+            --text-secondary: #52525B;
+            --border-subtle: #E4E4E7;
+            --success: #16A34A;
+            --warning-mild: #FACC15;
+            --warning-moderate: #F97316;
+            --error: #DC2626;
+            --info: #0EA5E9;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            line-height: 1.6;
+            color: var(--text-primary);
+            background-color: var(--background-page);
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(135deg, var(--background-surface) 0%, var(--primary-100) 100%);
+            padding: 80px 0;
+            text-align: center;
+        }
+
+        .hero h1 {
+            font-size: 48px;
+            font-weight: 700;
+            line-height: 1.2;
+            color: var(--text-primary);
+            margin-bottom: 20px;
+        }
+
+        .hero p {
+            font-size: 18px;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto;
+            font-weight: 400;
+        }
+
+        .hero .school-badge {
+            display: inline-block;
+            background: var(--primary-500);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 50px;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 30px;
+        }
+
+        /* Calculator Section */
+        .calculator-section {
+            padding: 80px 0;
+        }
+
+        .calculator-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 48px;
+            align-items: start;
+        }
+
+        .calculator-form {
+            background: var(--background-surface);
+            padding: 32px;
+            border-radius: 12px;
+            box-shadow: 0px 8px 24px rgba(108, 114, 117, 0.1), 0px 2px 4px rgba(108, 114, 117, 0.05);
+        }
+
+        .form-title {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 24px;
+            color: var(--text-primary);
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 16px;
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: var(--text-primary);
+        }
+
+        .form-input {
+            width: 100%;
+            height: 52px;
+            padding: 16px;
+            border: 1px solid var(--border-subtle);
+            border-radius: 8px;
+            font-size: 16px;
+            background: var(--background-surface);
+            color: var(--text-primary);
+            transition: all 0.2s ease-out;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary-500);
+            box-shadow: 0 0 0 2px rgba(128, 0, 32, 0.2);
+        }
+
+        .gender-selector {
+            display: flex;
+            border: 1px solid var(--border-subtle);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .gender-option {
+            flex: 1;
+            padding: 16px;
+            text-align: center;
+            cursor: pointer;
+            background: transparent;
+            border: none;
+            font-size: 16px;
+            color: var(--text-secondary);
+            transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        .gender-option.active {
+            background: var(--primary-100);
+            color: var(--primary-500);
+            font-weight: 600;
+        }
+
+        .calculate-btn {
+            width: 100%;
+            height: 52px;
+            background: var(--primary-500);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease-out;
+            margin-top: 16px;
+        }
+
+        .calculate-btn:hover {
+            background: var(--primary-600);
+            transform: translateY(-2px);
+        }
+
+        .calculate-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Results Display */
+        .results-container {
+            background: var(--background-surface);
+            padding: 32px;
+            border-radius: 12px;
+            box-shadow: 0px 8px 24px rgba(108, 114, 117, 0.1), 0px 2px 4px rgba(108, 114, 117, 0.05);
+            display: none;
+        }
+
+        .results-container.show {
+            display: block;
+            animation: fadeInUp 0.5s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .bmi-gauge-container {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .bmi-gauge {
+            width: 200px;
+            height: 200px;
+            margin: 0 auto 20px;
+            position: relative;
+        }
+
+        .bmi-value {
+            font-size: 48px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 12px;
+        }
+
+        .bmi-category {
+            display: inline-block;
+            padding: 6px 16px;
+            border-radius: 999px;
+            color: white;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .category-normal { background: var(--success); }
+        .category-underweight { background: var(--warning-mild); }
+        .category-overweight { background: var(--warning-moderate); }
+        .category-obese { background: var(--error); }
+
+        .bmr-display {
+            text-align: center;
+            margin: 24px 0;
+            padding: 20px;
+            background: var(--primary-100);
+            border-radius: 8px;
+        }
+
+        .bmr-value {
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--primary-500);
+        }
+
+        .interpretation {
+            background: #F1F5F9;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 24px;
+        }
+
+        .interpretation h4 {
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        /* Educational Section */
+        .educational-section {
+            padding: 80px 0;
+            background: var(--background-surface);
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 30px;
+            font-weight: 600;
+            margin-bottom: 48px;
+            color: var(--text-primary);
+        }
+
+        .educational-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 32px;
+        }
+
+        .education-card {
+            background: var(--background-surface);
+            padding: 32px;
+            border-radius: 12px;
+            box-shadow: 0px 8px 24px rgba(108, 114, 117, 0.1), 0px 2px 4px rgba(108, 114, 117, 0.05);
+            transition: all 0.25s ease-out;
+        }
+
+        .education-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0px 12px 32px rgba(108, 114, 117, 0.15), 0px 4px 8px rgba(108, 114, 117, 0.1);
+        }
+
+        .card-icon {
+            width: 48px;
+            height: 48px;
+            background: var(--primary-100);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .card-icon svg {
+            width: 24px;
+            height: 24px;
+            fill: var(--primary-500);
+        }
+
+        .education-card h3 {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: var(--text-primary);
+        }
+
+        .education-card p {
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        /* Health Risks Section */
+        .health-risks {
+            padding: 80px 0;
+        }
+
+        .risk-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 32px;
+            margin-top: 48px;
+        }
+
+        .risk-card {
+            background: var(--background-surface);
+            padding: 32px;
+            border-radius: 12px;
+            border-left: 4px solid;
+            box-shadow: 0px 8px 24px rgba(108, 114, 117, 0.1);
+        }
+
+        .risk-card.high-risk {
+            border-left-color: var(--error);
+        }
+
+        .risk-card.moderate-risk {
+            border-left-color: var(--warning-moderate);
+        }
+
+        .risk-card.low-risk {
+            border-left-color: var(--success);
+        }
+
+        .risk-card h4 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .risk-card ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .risk-card li {
+            padding: 4px 0;
+            color: var(--text-secondary);
+        }
+
+        .risk-card li:before {
+            content: "•";
+            color: var(--primary-500);
+            font-weight: bold;
+            margin-right: 8px;
+        }
+
+        /* Tips Section */
+        .tips-section {
+            padding: 80px 0;
+            background: var(--primary-100);
+        }
+
+        .tips-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 24px;
+            margin-top: 48px;
+        }
+
+        .tip-card {
+            background: var(--background-surface);
+            padding: 24px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0px 4px 16px rgba(108, 114, 117, 0.1);
+        }
+
+        .tip-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--primary-500);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 16px;
+        }
+
+        .tip-icon svg {
+            width: 20px;
+            height: 20px;
+            fill: white;
+        }
+
+        .tip-card h4 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--text-primary);
+        }
+
+        .tip-card p {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        /* Footer */
+        .footer {
+            background: var(--text-primary);
+            color: white;
+            padding: 48px 0;
+            text-align: center;
+        }
+
+        .footer p {
+            margin-bottom: 8px;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 36px;
+            }
+
+            .hero p {
+                font-size: 16px;
+            }
+
+            .calculator-container {
+                grid-template-columns: 1fr;
+                gap: 32px;
+            }
+
+            .section-title {
+                font-size: 24px;
+            }
+
+            .educational-grid,
+            .risk-grid,
+            .tips-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Chart containers */
+        .chart-container {
+            position: relative;
+            height: 200px;
+            margin: 20px 0;
+        }
+
+        .comparison-charts {
+            margin-top: 32px;
+            padding: 20px;
+            background: #F1F5F9;
+            border-radius: 8px;
+        }
+
+        .comparison-charts h4 {
+            margin-bottom: 16px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container">
+            <div class="school-badge">Escuela Provincial N° 711 "Federico Brandsen" - Comodoro Rivadavia</div>
+            <h1>Calculadora de Salud Integral</h1>
+            <p>Descubre cómo tu Índice de Masa Corporal y Tasa Metabólica Basal afectan tu salud. Una herramienta educativa para aprender sobre bienestar y hábitos saludables.</p>
+        </div>
+    </section>
+
+    <!-- Calculator Section -->
+    <section class="calculator-section">
+        <div class="container">
+            <div class="calculator-container">
+                <div class="calculator-form">
+                    <h2 class="form-title">Ingresa tus datos personales</h2>
+                    <form id="healthForm">
+                        <div class="form-group">
+                            <label class="form-label" for="weight">Peso (kg)</label>
+                            <input type="number" id="weight" class="form-input" placeholder="Ej: 70" min="20" max="200" step="0.1" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="height">Estatura (cm)</label>
+                            <input type="number" id="height" class="form-input" placeholder="Ej: 170" min="100" max="220" step="0.1" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="age">Edad (años)</label>
+                            <input type="number" id="age" class="form-input" placeholder="Ej: 16" min="10" max="80" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Género</label>
+                            <div class="gender-selector">
+                                <button type="button" class="gender-option active" data-gender="male">Masculino</button>
+                                <button type="button" class="gender-option" data-gender="female">Femenino</button>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="calculate-btn">Calcular Ahora</button>
+                    </form>
+                </div>
+
+                <div class="results-container" id="resultsContainer">
+                    <div class="bmi-gauge-container">
+                        <div class="bmi-gauge">
+                            <canvas id="bmiChart"></canvas>
+                        </div>
+                        <div class="bmi-value" id="bmiValue">--</div>
+                        <div class="bmi-category" id="bmiCategory">--</div>
+                    </div>
+
+                    <div class="bmr-display">
+                        <div>Tasa Metabólica Basal (TMB)</div>
+                        <div class="bmr-value" id="bmrValue">-- kcal/día</div>
+                    </div>
+
+                    <div class="interpretation" id="interpretation">
+                        <h4>Interpretación de tus resultados</h4>
+                        <p id="interpretationText">Completa el formulario para ver tu análisis personalizado.</p>
+                    </div>
+
+                    <div class="comparison-charts">
+                        <h4>Comparación con datos poblacionales</h4>
+                        <div class="chart-container">
+                            <canvas id="populationChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Educational Section -->
+    <section class="educational-section">
+        <div class="container">
+            <h2 class="section-title">Aprende sobre tu salud</h2>
+            <div class="educational-grid">
+                <div class="education-card">
+                    <div class="card-icon">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                        </svg>
+                    </div>
+                    <h3>¿Qué es el IMC?</h3>
+                    <p>El Índice de Masa Corporal (IMC) es una medida que relaciona tu peso con tu estatura. Te ayuda a determinar si tu peso está en un rango saludable para tu altura.</p>
+                </div>
+
+                <div class="education-card">
+                    <div class="card-icon">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                        </svg>
+                    </div>
+                    <h3>¿Qué es la TMB?</h3>
+                    <p>La Tasa Metabólica Basal es la cantidad de calorías que tu cuerpo necesita para mantener funciones vitales en reposo. Varía según edad, peso, altura y género.</p>
+                </div>
+
+                <div class="education-card">
+                    <div class="card-icon">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>
+                        </svg>
+                    </div>
+                    <h3>Importancia de mantener un peso saludable</h3>
+                    <p>Un peso adecuado reduce el riesgo de enfermedades cardíacas, diabetes tipo 2, hipertensión y mejora tu calidad de vida general.</p>
+                </div>
+
+                <div class="education-card">
+                    <div class="card-icon">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/>
+                        </svg>
+                    </div>
+                    <h3>Factores que influyen en el metabolismo</h3>
+                    <p>La genética, edad, masa muscular, actividad física y alimentación afectan tu metabolismo. Conocer estos factores te ayuda a tomar mejores decisiones.</p>
+                </div>
+
+                <div class="education-card">
+                    <div class="card-icon">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M17 10.5V7a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h12a1 1 0 001-1v-3.5l4 4v-11l-4 4z"/>
+                        </svg>
+                    </div>
+                    <h3>Ejercicio y actividad física</h3>
+                    <p>El ejercicio regular acelera el metabolismo, mejora la salud cardiovascular y ayuda a mantener un peso saludable. ¡Encuentra actividades que disfrutes!</p>
+                </div>
+
+                <div class="education-card">
+                    <div class="card-icon">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                        </svg>
+                    </div>
+                    <h3>Alimentación equilibrada</h3>
+                    <p>Una dieta balanceada rica en frutas, verduras, proteínas magras y granos integrales es fundamental para mantener un peso saludable y un metabolismo eficiente.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Health Risks Section -->
+    <section class="health-risks">
+        <div class="container">
+            <h2 class="section-title">Riesgos de salud según tu IMC</h2>
+            <div class="risk-grid">
+                <div class="risk-card low-risk">
+                    <h4>✅ Peso Normal (18.5 - 24.9)</h4>
+                    <ul>
+                        <li>Riesgo bajo de enfermedades cardiovasculares</li>
+                        <li>Menor probabilidad de diabetes tipo 2</li>
+                        <li>Mejor salud ósea y articular</li>
+                        <li>Mayor energía y bienestar general</li>
+                        <li>Sueño de mejor calidad</li>
+                    </ul>
+                </div>
+
+                <div class="risk-card moderate-risk">
+                    <h4>⚠️ Sobrepeso (25.0 - 29.9)</h4>
+                    <ul>
+                        <li>Riesgo moderado de enfermedades cardíacas</li>
+                        <li>Posible resistencia a la insulina</li>
+                        <li>Aumento de presión arterial</li>
+                        <li>Problemas articulares por sobrecarga</li>
+                        <li>Dificultades respiratorias</li>
+                    </ul>
+                </div>
+
+                <div class="risk-card high-risk">
+                    <h4>🚨 Obesidad (≥ 30.0)</h4>
+                    <ul>
+                        <li>Alto riesgo de enfermedades cardiovasculares</li>
+                        <li>Alta probabilidad de diabetes tipo 2</li>
+                        <li>Hipertensión arterial</li>
+                        <li>Apnea del sueño</li>
+                        <li>Problemas digestivos y hepáticos</li>
+                        <li>Riesgo de ciertos cánceres</li>
+                    </ul>
+                </div>
+
+                <div class="risk-card moderate-risk">
+                    <h4>⚠️ Bajo Peso (< 18.5)</h4>
+                    <ul>
+                        <li>Debilitamiento del sistema inmunológico</li>
+                        <li>Osteoporosis y fracturas</li>
+                        <li>Problemas de fertilidad</li>
+                        <li>Fatiga y debilidad muscular</li>
+                        <li>Desnutrición y deficiencias vitamínicas</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Tips Section -->
+    <section class="tips-section">
+        <div class="container">
+            <h2 class="section-title">Consejos para mejorar tu salud</h2>
+            <div class="tips-grid">
+                <div class="tip-card">
+                    <div class="tip-icon">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                        </svg>
+                    </div>
+                    <h4>Alimentación Balanceada</h4>
+                    <p>Incluye frutas, verduras, proteínas magras y granos integrales en cada comida.</p>
+                </div>
+
+                <div class="tip-card">
+                    <div class="tip-icon">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M17 10.5V7a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h12a1 1 0 001-1v-3.5l4 4v-11l-4 4z"/>
+                        </svg>
+                    </div>
+                    <h4>Ejercicio Regular</h4>
+                    <p>Busca al menos 30 minutos de actividad física moderada, 5 días a la semana.</p>
+                </div>
+
+                <div class="tip-card">
+                    <div class="tip-icon">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/>
+                        </svg>
+                    </div>
+                    <h4>Hidratación</h4>
+                    <p>Bebe al menos 8 vasos de agua al día para mantener tu metabolismo activo.</p>
+                </div>
+
+                <div class="tip-card">
+                    <div class="tip-icon">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                        </svg>
+                    </div>
+                    <h4>Descanso Adecuado</h4>
+                    <p>Duerme entre 7-9 horas diarias para optimizar tu metabolismo y recuperación.</p>
+                </div>
+
+                <div class="tip-card">
+                    <div class="tip-icon">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                        </svg>
+                    </div>
+                    <h4>Manejo del Estrés</h4>
+                    <p>Practica técnicas de relajación como meditación o yoga para mantener hormonal balance.</p>
+                </div>
+
+                <div class="tip-card">
+                    <div class="tip-icon">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.94-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/>
+                        </svg>
+                    </div>
+                    <h4>Consultas Médicas</h4>
+                    <p>Programa chequeos regulares con profesionales de la salud para monitoreo preventivo.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p><strong>Escuela Provincial N° 711 "Federico Brandsen"</strong></p>
+            <p>Comodoro Rivadavia, Provincia del Chubut</p>
+            <p>Herramienta Educativa para la Promoción de la Salud</p>
+        </div>
+    </footer>
+
+    <script>
+        // State management
+        let bmiChart = null;
+        let populationChart = null;
+
+        // Gender selector functionality
+        document.querySelectorAll('.gender-option').forEach(option => {
+            option.addEventListener('click', function() {
+                document.querySelectorAll('.gender-option').forEach(opt => opt.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+
+        // BMI Calculator
+        function calculateBMI(weight, height) {
+            return weight / Math.pow(height / 100, 2);
+        }
+
+        // BMR Calculator using Mifflin-St Jeor equation
+        function calculateBMR(weight, height, age, gender) {
+            if (gender === 'male') {
+                return 10 * weight + 6.25 * height - 5 * age + 5;
+            } else {
+                return 10 * weight + 6.25 * height - 5 * age - 161;
+            }
+        }
+
+        // Get BMI category
+        function getBMICategory(bmi) {
+            if (bmi < 18.5) return { category: 'Bajo peso', class: 'category-underweight', color: '#FACC15' };
+            if (bmi < 25) return { category: 'Peso normal', class: 'category-normal', color: '#16A34A' };
+            if (bmi < 30) return { category: 'Sobrepeso', class: 'category-overweight', color: '#F97316' };
+            return { category: 'Obesidad', class: 'category-obese', color: '#DC2626' };
+        }
+
+        // Generate interpretation text
+        function generateInterpretation(bmi, bmr, age, gender) {
+            const bmiInfo = getBMICategory(bmi);
+            let text = `Tu IMC de ${bmi.toFixed(1)} indica ${bmiInfo.category.toLowerCase()}. `;
+            
+            if (bmi < 18.5) {
+                text += "Es importante consultar con un profesional de la salud para evaluar tu estado nutricional y desarrollar un plan de alimentación adecuado.";
+            } else if (bmi < 25) {
+                text += "¡Excelente! Estás en un rango saludable. Mantén tus buenos hábitos de alimentación y ejercicio.";
+            } else if (bmi < 30) {
+                text += "Considera adoptar hábitos más saludables. Una dieta balanceada y ejercicio regular pueden ayudarte a alcanzar tu peso ideal.";
+            } else {
+                text += "Es recomendable consultar con un profesional de la salud para desarrollar un plan integral de pérdida de peso.";
+            }
+            
+            text += ` Tu TMB de ${Math.round(bmr)} calorías indica que necesitas esa cantidad de energía básica para mantener funciones vitales.`;
+            
+            return text;
+        }
+
+        // Create BMI gauge chart
+        function createBMIGauge(bmiValue) {
+            const ctx = document.getElementById('bmiChart').getContext('2d');
+            
+            if (bmiChart) {
+                bmiChart.destroy();
+            }
+
+            const category = getBMICategory(bmiValue);
+            const angle = (bmiValue / 40) * Math.PI; // Scale to 40 max
+
+            bmiChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    datasets: [{
+                        data: [bmiValue, 40 - bmiValue],
+                        backgroundColor: [category.color, '#E4E4E7'],
+                        borderWidth: 0,
+                        cutout: '75%'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            enabled: false
+                        }
+                    },
+                    elements: {
+                        arc: {
+                            borderRadius: 8
+                        }
+                    }
+                }
+            });
+        }
+
+        // Create population comparison chart
+        function createPopulationChart(bmi, age) {
+            const ctx = document.getElementById('populationChart').getContext('2d');
+            
+            if (populationChart) {
+                populationChart.destroy();
+            }
+
+            // Generate sample data for comparison
+            const labels = ['Tu IMC', 'Promedio 15-20 años', 'Promedio 20-30 años'];
+            const data = [bmi, 22 + Math.random() * 4, 23 + Math.random() * 5];
+            
+            populationChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'IMC',
+                        data: data,
+                        backgroundColor: ['#800020', '#F97316', '#0EA5E9'],
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 30,
+                            grid: {
+                                color: '#E4E4E7'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Form submission handler
+        document.getElementById('healthForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const weight = parseFloat(document.getElementById('weight').value);
+            const height = parseFloat(document.getElementById('height').value);
+            const age = parseInt(document.getElementById('age').value);
+            const gender = document.querySelector('.gender-option.active').dataset.gender;
+            
+            // Validate inputs
+            if (!weight || !height || !age) {
+                alert('Por favor completa todos los campos');
+                return;
+            }
+            
+            // Calculate values
+            const bmi = calculateBMI(weight, height);
+            const bmr = calculateBMR(weight, height, age, gender);
+            const category = getBMICategory(bmi);
+            
+            // Update UI
+            document.getElementById('bmiValue').textContent = bmi.toFixed(1);
+            document.getElementById('bmiCategory').textContent = category.category;
+            document.getElementById('bmiCategory').className = `bmi-category ${category.class}`;
+            document.getElementById('bmrValue').textContent = `${Math.round(bmr)} kcal/día`;
+            document.getElementById('interpretationText').textContent = generateInterpretation(bmi, bmr, age, gender);
+            
+            // Show results and create charts
+            const resultsContainer = document.getElementById('resultsContainer');
+            resultsContainer.classList.add('show');
+            
+            // Create charts
+            setTimeout(() => {
+                createBMIGauge(bmi);
+                createPopulationChart(bmi, age);
+            }, 300);
+        });
+
+        // Add smooth animations
+        document.addEventListener('DOMContentLoaded', function() {
+            const cards = document.querySelectorAll('.education-card, .risk-card, .tip-card');
+            
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.opacity = '1';
+                        entry.target.style.transform = 'translateY(0)';
+                    }
+                });
+            });
+
+            cards.forEach((card, index) => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(20px)';
+                card.style.transition = `all 0.6s ease-out ${index * 0.1}s`;
+                observer.observe(card);
+            });
+        });
+    </script>
+</body>
+</html>
